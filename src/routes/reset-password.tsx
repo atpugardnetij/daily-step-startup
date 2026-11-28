@@ -11,8 +11,12 @@ export const Route = createFileRoute("/reset-password")({
       { name: "description", content: "Set a new password for your DreamStep account." },
       { property: "og:title", content: "Reset password — DreamStep" },
       { property: "og:description", content: "Set a new password for your DreamStep account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
+  staticData: { sitemap: false },
   component: ResetPasswordPage,
 });
 

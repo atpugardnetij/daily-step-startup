@@ -11,8 +11,12 @@ export const Route = createFileRoute("/goals")({
       { name: "description", content: "All your dreams and their progress in one place." },
       { property: "og:title", content: "My Goals — DreamStep" },
       { property: "og:description", content: "Manage and switch between your goals." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
+  staticData: { sitemap: false },
   component: Goals,
 });
 

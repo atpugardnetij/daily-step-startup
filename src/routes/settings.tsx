@@ -12,8 +12,12 @@ export const Route = createFileRoute("/settings")({
       { name: "description", content: "Adjust your daily time, theme and data in DreamStep." },
       { property: "og:title", content: "Settings — DreamStep" },
       { property: "og:description", content: "Adjust your plan and preferences." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
+  staticData: { sitemap: false },
   component: Settings,
 });
 

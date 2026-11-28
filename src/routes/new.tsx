@@ -14,8 +14,11 @@ export const Route = createFileRoute("/new")({
       { name: "description", content: "Tell DreamStep your dream, timeline, level and daily time to get a personalised roadmap." },
       { property: "og:title", content: "Build My Roadmap — DreamStep" },
       { property: "og:description", content: "Create a personalised roadmap from your dream in seconds." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
+  staticData: { sitemap: true },
   component: NewGoal,
 });
 

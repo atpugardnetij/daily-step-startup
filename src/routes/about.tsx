@@ -12,9 +12,11 @@ export const Route = createFileRoute("/about")({
       { property: "og:description", content: "Meet Jitendra Gupta, the Class 12 student behind DreamStep." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://dreamstep.lovable.app/about" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://dreamstep.lovable.app/about" }],
   }),
+  staticData: { sitemap: true },
   component: About,
 });
 

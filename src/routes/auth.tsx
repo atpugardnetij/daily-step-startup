@@ -12,8 +12,12 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Sign in or create your DreamStep account to keep your goals and roadmaps in sync." },
       { property: "og:title", content: "Sign in — DreamStep" },
       { property: "og:description", content: "Sign in or create your DreamStep account to keep your goals and roadmaps in sync." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
+  staticData: { sitemap: false },
   component: AuthPage,
 });
 

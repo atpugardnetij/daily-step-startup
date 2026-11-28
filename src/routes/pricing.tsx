@@ -14,6 +14,7 @@ export const Route = createFileRoute("/pricing")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  staticData: { sitemap: true },
   component: Pricing,
 });
 

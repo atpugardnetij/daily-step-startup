@@ -10,8 +10,12 @@ export const Route = createFileRoute("/roadmap")({
       { name: "description", content: "Monthly milestones, weekly objectives and daily tasks for your dream." },
       { property: "og:title", content: "Your Roadmap — DreamStep" },
       { property: "og:description", content: "See the step-by-step plan for your dream." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
+  staticData: { sitemap: false },
   component: Roadmap,
 });
 

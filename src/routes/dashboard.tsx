@@ -17,7 +17,9 @@ export const Route = createFileRoute("/dashboard")({
     { property: "og:description", content: "Check off today's tasks and track your progress." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
+    { name: "robots", content: "noindex, nofollow" },
   ] }),
+  staticData: { sitemap: false },
   component: Dashboard,
 });
 
