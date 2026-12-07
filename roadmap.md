@@ -5,6 +5,6 @@
 - [x] Test calculations, dashboard controls, navigation and mobile layout (real AI plan; 7 automated tests; 693/390/320px checks).
 
 # Google Search Console setup
-- [ ] Add Google’s verification tag and a valid sitemap for the published origin.
-- [ ] Request approval for one publish, then verify the site and submit the sitemap.
-- [ ] Confirm Google lists the verified property and the submitted sitemap.
+- [x] Prepare the verification tag and valid sitemap; preview confirms five public URLs and excludes personal pages.
+- [ ] Publish the prepared changes (waiting for approval; the publish request was declined).
+- [ ] Verify the site, add the verified property, submit the sitemap and confirm its status after publishing.
