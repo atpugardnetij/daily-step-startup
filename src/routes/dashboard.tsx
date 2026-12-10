@@ -3,10 +3,11 @@ import { CheckCircle2, Circle, ChevronDown, Flag, RefreshCw, ArrowRight, ChartNo
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { store, useStore } from "@/lib/store";
-import { rescheduleOverdue, today, type Task } from "@/lib/planner";
+import { buildLearningStages, rescheduleOverdue, today, type Task } from "@/lib/planner";
 import { goalMetrics, parseDay, percent, planStats, ratio } from "@/lib/dashboard";
 import { ProgressBar } from "@/components/Header";
 import { Button } from "@/components/ui/button";
+import { TaskLearningLink } from "@/components/TaskLearningLink";
 import { EmptyState, SourceBadge } from "./roadmap";
 
 export const Route = createFileRoute("/dashboard")({
@@ -23,8 +24,8 @@ export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
 });
 
-function TaskRow({ t, planId }: { t: Task; planId: string }) {
-  return <li>
+function TaskRow({ t, planId, goal, stageIndex }: { t: Task; planId: string; goal: string; stageIndex: number }) {
+  return <li className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
     <Button variant="outline" aria-pressed={t.done} aria-label={`${t.done ? "Undo" : "Complete"}: ${t.title}`}
       onClick={() => store.toggleTask(planId, t.id)}
       className="grid h-auto min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] gap-3 whitespace-normal rounded-lg bg-card p-4 text-left font-normal hover:border-primary/40">
@@ -32,6 +33,7 @@ function TaskRow({ t, planId }: { t: Task; planId: string }) {
       <span className={`min-w-0 break-words ${t.done ? "text-muted-foreground line-through" : ""}`}>{t.title}</span>
       <span className="shrink-0 text-xs text-muted-foreground">{t.minutes}m</span>
     </Button>
+    <TaskLearningLink goal={goal} task={t} stageIndex={stageIndex} className="w-full sm:w-auto" />
   </li>;
 }
 
@@ -49,6 +51,9 @@ function Dashboard() {
   const t = today();
   const s = planStats(p, t);
   const g = goalMetrics(p, t);
+  const stages = buildLearningStages(p);
+  const stageIndexByTaskId = new Map<string, number>();
+  for (const stage of stages) for (const task of stage.tasks) stageIndexByTaskId.set(task.id, stage.index);
   const next = s.todays.filter((x) => !x.done);
   return <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
     <header className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
@@ -74,7 +79,7 @@ function Dashboard() {
           <div className="min-w-0"><h2 className="text-xl font-semibold">Next actions</h2><p className="mt-1 text-sm text-muted-foreground">{format(parseDay(t), "EEEE, d MMM")} · {next.length} left today</p></div>
           <span className="shrink-0 text-sm font-medium" aria-live="polite">{s.todayDone} / {s.todays.length}</span>
         </div>
-        {s.todays.length ? <ul className="mt-4 space-y-2">{s.todays.map((x) => <TaskRow key={x.id} t={x} planId={p.id} />)}</ul>
+        {s.todays.length ? <ul className="mt-4 space-y-2">{s.todays.map((x) => <TaskRow key={x.id} t={x} planId={p.id} goal={p.goal} stageIndex={stageIndexByTaskId.get(x.id) ?? 0} />)}</ul>
           : <p className="mt-4 text-sm text-muted-foreground">No tasks scheduled today. Take a breather.</p>}
         {s.todays.length > 0 && next.length === 0 && <p role="status" className="mt-4 rounded-lg bg-success/10 p-3 text-sm font-medium text-success">All done for today. Great work!</p>}
         {s.overdue.length > 0 && <div className="mt-5 border-l-2 border-warning pl-4">

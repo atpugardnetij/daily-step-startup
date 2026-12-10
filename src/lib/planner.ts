@@ -9,6 +9,74 @@ export interface Plan {
   nextSteps: string; milestones: Milestone[]; tasks: Task[];
 }
 
+export interface LearningStage {
+  index: number;
+  title: string;
+  description: string;
+  objectives: string[];
+  estimatedMinutes: number;
+  resources: string[];
+  tasks: Task[];
+}
+
+const LEARNING_STAGE_CONFIG = [
+  { title: "Beginner Level", description: "Basic concepts and fundamentals." },
+  { title: "Intermediate Level", description: "Practical skills and projects." },
+  { title: "Advanced Level", description: "Professional skills and real-world applications." },
+] as const;
+
+const LEARNING_SEARCH_HINTS = [
+  "beginner fundamentals tutorial practical demonstration",
+  "intermediate project tutorial practical demonstration",
+  "advanced professional real-world application tutorial",
+] as const;
+
+/** Build a YouTube search for the specific goal and task, without requiring an API key. */
+export function youtubeSearchUrl(goal: string, taskTitle: string, stageIndex = 0): string {
+  const index = Math.max(0, Math.min(LEARNING_SEARCH_HINTS.length - 1, stageIndex));
+  const hint = LEARNING_SEARCH_HINTS[index] ?? LEARNING_SEARCH_HINTS[0] ?? "learning tutorial";
+  const search = new URLSearchParams({ search_query: `${goal} ${taskTitle} ${hint} project-based learning` });
+  return `https://www.youtube.com/results?${search.toString()}`;
+}
+
+/** Group existing scheduled tasks into three learning stages without changing saved plan data. */
+export function buildLearningStages(plan: Pick<Plan, "milestones" | "tasks">): LearningStage[] {
+  const sortedTasks = [...plan.tasks].sort((a, b) =>
+    a.date.localeCompare(b.date) || a.month - b.month || a.week - b.week || a.id.localeCompare(b.id),
+  );
+  const stages = LEARNING_STAGE_CONFIG.map((stage, index) => ({ ...stage, index, tasks: [] as Task[] }));
+  const taskCount = Math.max(sortedTasks.length, 1);
+
+  sortedTasks.forEach((task, position) => {
+    const stageIndex = Math.min(stages.length - 1, Math.floor((position * stages.length) / taskCount));
+    stages[stageIndex]?.tasks.push(task);
+  });
+
+  return stages.map((stage) => {
+    const objectives = new Set<string>();
+    const resources = new Set<string>();
+    const months = new Set(stage.tasks.map((task) => task.month));
+    for (const month of months) {
+      const milestone = plan.milestones[month];
+      if (!milestone) continue;
+      if (milestone.summary.trim()) objectives.add(milestone.summary);
+      const weeks = new Set(stage.tasks.filter((task) => task.month === month).map((task) => task.week));
+      milestone.weeks.forEach((week, weekIndex) => {
+        if (weeks.has(weekIndex) && week.trim()) objectives.add(week);
+      });
+      milestone.resources.forEach((resource) => {
+        if (resource.trim()) resources.add(resource);
+      });
+    }
+    return {
+      ...stage,
+      objectives: [...objectives],
+      resources: [...resources],
+      estimatedMinutes: stage.tasks.reduce((total, task) => total + task.minutes, 0),
+    };
+  });
+}
+
 export const fmt = (d: Date) => format(d, "yyyy-MM-dd");
 export const today = () => fmt(new Date());
 
