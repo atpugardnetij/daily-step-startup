@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { percent, planStats } from "./dashboard";
 import { rescheduleOverdue, type Plan } from "./planner";
-import { store } from "./store";
+import { getState, store } from "./store";
 
 const base: Plan = {
   id: "p", goal: "Run", months: 2, level: "Beginner", minutesPerDay: 30, startDate: "2026-01-01", targetDate: "2026-03-01",
@@ -37,6 +37,16 @@ describe("planStats", () => {
   it("maintains yesterday's streak while today's tasks are unfinished", () => {
     expect(planStats(base, "2026-01-31").streak).toBe(1);
     expect(planStats(base, "2026-02-01").streak).toBe(0);
+  });
+  it("updates the streak immediately after the first task is completed that day", () => {
+    store.addPlan({
+      ...base,
+      tasks: [...base.tasks, { id: "d", date: "2026-01-31", title: "d", minutes: 15, done: false, month: 0, week: 4 }],
+    });
+    expect(planStats(getState().plans[0] ?? base, "2026-01-31").streak).toBe(1);
+
+    store.toggleTask("p", "b");
+    expect(planStats(getState().plans[0] ?? base, "2026-01-31").streak).toBe(2);
   });
   it("reschedules only overdue unfinished tasks without losing task details", () => {
     vi.useFakeTimers();

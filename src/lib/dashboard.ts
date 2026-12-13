@@ -31,7 +31,7 @@ export function planStats(p: Plan, t: string) {
     const d = fmt(addDays(parseDay(t), -i));
     if (d < p.startDate) break;
     const ts = p.tasks.filter((x) => x.date === d);
-    if (ts.length && ts.every((x) => x.done)) streak++;
+    if (ts.some((x) => x.done)) streak++;
     else if (i > 0) break;
   }
   return {
