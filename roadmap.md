@@ -13,3 +13,8 @@
 - [x] Derive three learning stages, objectives, resources and effort estimates from each saved roadmap.
 - [x] Add a goal-and-task-specific YouTube search button and completion checkbox for every roadmap task, plus today's dashboard tasks.
 - [x] Test stage grouping, estimates and search-query relevance; verify the roadmap interactions on mobile and desktop.
+
+# Authentication before roadmap generation
+- [ ] Keep roadmap details editable while signed out, then preserve them while sign-in or sign-up is completed.
+- [ ] Require authentication before AI or sample roadmap creation and automatically resume the requested action afterward.
+- [ ] Test draft validation, sign-in continuation, and authenticated server-side generation protection.
